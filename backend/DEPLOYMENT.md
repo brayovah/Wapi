@@ -47,6 +47,8 @@ Ensure `venv/`, `.env`, and `__pycache__/` are **not** committed (see `.gitignor
 
 Render sets `PORT` automatically — do not override it.
 
+Python **3.11.11** is pinned via `.python-version` in the service root (Render ignores Heroku-style `runtime.txt`). Optional fallback: set `PYTHON_VERSION` to `3.11.11` in the Render dashboard.
+
 ## 5. Deploy
 
 1. Click **Deploy** (or push to the connected branch).
@@ -68,7 +70,8 @@ Render sets `PORT` automatically — do not override it.
 
 | Problem | Fix |
 |---------|-----|
-| Build fails on `pip install` | Use Python 3.8–3.11; check `requirements.txt` |
+| Build uses Python 3.14 | Ensure `.python-version` (`3.11.11`) is in the Render root directory (`backend/`) |
+| Build fails on `pip install` | Python 3.11 is pinned via `.python-version`; check `requirements.txt` |
 | `DATABASE_URL environment variable is required` | Add `DATABASE_URL` in Render env vars |
 | `SECRET_KEY ... required` | Set `SECRET_KEY` and `FLASK_DEBUG=0` |
 | `relation "users" does not exist` | Ensure **Release command** is `python init_db.py` |
