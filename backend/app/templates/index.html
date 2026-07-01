@@ -1,0 +1,24 @@
+{% extends "main.html" %}
+{% block content %}
+<section class="wapi-hero">
+  <div class="container">
+    <h1 class="wapi-hero__title">Find a vet near you</h1>
+    <p class="wapi-hero__subtitle">Search by town or area, then request an appointment (login required).</p>
+    <form method="post" action="{{ url_for('api_v1.index') }}" class="wapi-hero__search">
+      <div class="input-group input-group-lg">
+        <input type="text" class="form-control" name="address" placeholder="e.g. Mombasa, Kenya" required>
+        <button class="btn btn-warning" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+<div class="container py-4">
+  <p class="text-body-secondary small mb-0">
+    {% if phone %}
+      Signed in as {{ phone }} ({{ role }}). <a href="{{ url_for('api_v1.appointments') }}">View appointments</a>
+    {% else %}
+      <a href="{{ url_for('api_v1.addusers') }}">Sign up</a> or <a href="{{ url_for('api_v1.users') }}">login</a> to book appointments.
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

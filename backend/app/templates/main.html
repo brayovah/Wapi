@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Wapi — Where To</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="{{ url_for('static', filename='css/layout.css') }}" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark wapi-nav sticky-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('api_v1.index') }}">Wapi</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wapiNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="wapiNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('api_v1.index') }}">Find a vet</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('api_v1.location') }}">Find me</a></li>
+            {% if phone %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('api_v1.appointments') }}">Appointments</a></li>
+            {% endif %}
+          </ul>
+          {% if phone %}
+            <span class="text-white-50 small me-2">{{ phone }}{% if role %} · {{ role }}{% endif %}</span>
+            <form action="{{ url_for('api_v1.logout') }}" method="post" class="m-0">
+              <button class="btn btn-sm btn-outline-light" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('api_v1.users') }}">Login</a>
+            <a class="btn btn-sm btn-warning" href="{{ url_for('api_v1.addusers') }}">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container pt-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="wapi-footer mt-auto py-3 text-center">
+      <div class="text-white-50 small">© 2026 Wapi</div>
+    </footer>
+  </body>
+</html>

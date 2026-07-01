@@ -1,0 +1,68 @@
+{% extends "main.html" %}
+{% block extra_head %}
+<script>
+  function initMap() {
+    if (typeof window.initialize === "function") window.initialize();
+  }
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?callback=initMap"></script>
+{% endblock %}
+{% block content %}
+<script>
+function initialize() {
+  var map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 13,
+    center: { lat: {{ lat }}, lng: {{ lon }} },
+  });
+  var infowindow = new google.maps.InfoWindow();
+  {% for place in places %}
+  (function() {
+    var m = new google.maps.Marker({
+      position: { lat: {{ place.geometry.location.lat }}, lng: {{ place.geometry.location.lng }} },
+      map: map,
+      title: "{{ place.name | e }}"
+    });
+    m.addListener("click", function() {
+      infowindow.setContent("{{ place.name | e }}");
+      infowindow.open(map, m);
+    });
+  })();
+  {% endfor %}
+}
+</script>
+
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h5 mb-0">Results{% if address %} — {{ address }}{% endif %}</h1>
+      <p class="text-body-secondary small mb-0">Select a vet and request an appointment.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('api_v1.index') }}">New search</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="list-group shadow-sm">
+        {% for place in places %}
+        <div class="list-group-item">
+          <div class="fw-semibold">{{ place.name }}</div>
+          <div class="small text-body-secondary">{{ place.vicinity }} · ★ {{ place.rating }}</div>
+          {% if phone and role == 'farmer' %}
+          <a class="btn btn-sm btn-warning mt-2"
+             href="{{ url_for('api_v1.appointments', vet_name=place.name) }}">Request appointment</a>
+          {% elif not phone %}
+          <a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('api_v1.users', next=url_for('api_v1.appointments', vet_name=place.name)) }}">Login to book</a>
+          {% else %}
+          <span class="small text-body-secondary d-block mt-2">Vets use Appointments to manage requests.</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div id="map" class="rounded shadow-sm" style="height:480px;background:#e9ecef;"></div>
+      <p class="small text-body-secondary mt-2 mb-0">Map may show a development watermark until a valid Google Maps API key is configured.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "main.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">Create account</h1>
+        {% if error %}
+          <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="{{ url_for('api_v1.addusers') }}" class="vstack gap-3">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First name</label>
+              <input class="form-control" name="fname" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last name</label>
+              <input class="form-control" name="lname" required>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Phone</label>
+            <input class="form-control" type="tel" name="phone" required placeholder="07xxxxxxxx">
+          </div>
+          <div>
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" name="pword" required>
+          </div>
+          <div>
+            <label class="form-label">I am a</label>
+            <select class="form-select" name="role" required>
+              <option value="farmer">Livestock farmer</option>
+              <option value="vet">Veterinary professional</option>
+            </select>
+          </div>
+          <button class="btn btn-warning" type="submit">Sign up</button>
+        </form>
+        <p class="small mt-3 mb-0">Already have an account? <a href="{{ url_for('api_v1.users') }}">Login</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "main.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h4 mb-0">Appointments</h1>
+    <p class="text-body-secondary small mb-0">
+      {% if role == 'farmer' %}Your service requests{% else %}Incoming farmer requests{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if role == 'farmer' %}
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h2 class="h6">New request</h2>
+    <form method="post" action="{{ url_for('api_v1.appointments') }}" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Vet (optional)</label>
+        <input class="form-control" name="vet_name" value="{{ vet_name_prefill }}" placeholder="From search results">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Animal type</label>
+        <select class="form-select" name="animal_type" required>
+          <option value="">Choose…</option>
+          <option>Cattle</option>
+          <option>Goats</option>
+          <option>Sheep</option>
+          <option>Poultry</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Problem</label>
+        <input class="form-control" name="problem_summary" required placeholder="e.g. fever, not eating">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Location</label>
+        <input class="form-control" name="location_text" required placeholder="e.g. Rongai, Kajiado">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Preferred date</label>
+        <input class="form-control" type="date" name="preferred_date">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Preferred time</label>
+        <input class="form-control" type="time" name="preferred_time">
+      </div>
+      <div class="col-12">
+        <button class="btn btn-warning" type="submit">Submit request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <h2 class="h6 mb-3">{% if role == 'farmer' %}Your requests{% else %}All requests{% endif %}</h2>
+    {% if not requests %}
+      <p class="text-body-secondary mb-0">No requests yet.</p>
+    {% elif role == 'farmer' %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>#</th><th>Vet</th><th>Animal</th><th>Problem</th><th>Location</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in requests %}
+            <tr>
+              <td>{{ r[0] }}</td>
+              <td>{{ r[1] or '—' }}</td>
+              <td>{{ r[2] }}</td>
+              <td>{{ r[3] }}</td>
+              <td>{{ r[4] }}</td>
+              <td><span class="badge text-bg-secondary">{{ r[7] }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="vstack gap-3">
+        {% for r in requests %}
+        <div class="border rounded p-3">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+              <div class="fw-semibold">#{{ r[0] }} — {{ r[2] }} {{ r[3] }} ({{ r[1] }})</div>
+              <div class="small text-body-secondary">{{ r[4] or 'Any vet' }} · {{ r[5] }} — {{ r[6] }}</div>
+              <div class="small">{{ r[7] }}{% if r[8] %} · {{ r[8] }}{% endif %}{% if r[9] %} {{ r[9] }}{% endif %}</div>
+            </div>
+            <span class="badge text-bg-secondary align-self-start">{{ r[10] }}</span>
+          </div>
+          {% if r[10] == 'pending' %}
+          <div class="mt-2 d-flex gap-2">
+            <form method="post" action="{{ url_for('api_v1.confirm_request', request_id=r[0]) }}">
+              <button class="btn btn-sm btn-success" type="submit">Confirm</button>
+            </form>
+            <form method="post" action="{{ url_for('api_v1.decline_request', request_id=r[0]) }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Decline</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
